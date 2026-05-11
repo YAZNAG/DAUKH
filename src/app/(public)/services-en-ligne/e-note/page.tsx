@@ -1,0 +1,308 @@
+"use client";
+
+import { useLanguageStore } from "@/store/languageStore";
+import { FileText, ChevronRight, User, Mail, Phone, MapPin, BadgeCheck, Loader2, ArrowRight, BookOpen, Clock } from "lucide-react";
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { toast } from "react-hot-toast";
+import Link from "next/link";
+
+export default function ENotePage() {
+    const { language, t } = useLanguageStore();
+    const isArabic = language === 'ar';
+    const [formData, setFormData] = useState({
+        civilite: "Monsieur",
+        nomPrenom: "",
+        cinStatut: "",
+        adresse: "",
+        telephone: "",
+        email: "",
+        qualite: "Propriétaire"
+    });
+
+    const [loading, setLoading] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
+
+    const handleNext = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        
+        try {
+            const { error } = await supabase.from("site_submissions").insert({
+                form_id: "e-note",
+                data: formData
+            });
+
+            if (error) throw error;
+            
+            toast.success(isArabic ? 'تم إرسال طلبك بنجاح' : 'Votre demande a été envoyée avec succès');
+            setSubmitted(true);
+        } catch (err: any) {
+            console.error("Submission error details:", err.message || err);
+            const isMissing = err.code === '42P01' || 
+                             (err.message && err.message.includes("schema cache")) ||
+                             err.code === 'PGRST116' ||
+                             err.code === '42703';
+            
+            if (isMissing) {
+                toast.error(isArabic ? 'عذراً، النظام قيد التهيئة. يرجى المحاولة لاحقاً' : "Le système est en cours de configuration. Veuillez exécuter le script SQL.");
+            } else {
+                toast.error(isArabic ? 'حدث خطأ أثناء الإرسال' : "Une erreur est survenue lors de l'envoi");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-50">
+            {/* Hero Section */}
+            <div className="bg-gradient-to-br from-primary via-primary/95 to-primary/80 text-white py-20 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-10 pointer-events-none">
+                    <div className="absolute -top-24 -left-24 w-96 h-96 bg-secondary/30 rounded-full filter blur-[100px]" />
+                    <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-primary/30 rounded-full filter blur-[100px]" />
+                </div>
+                <div className="container mx-auto px-4 lg:px-8 relative z-10 text-center">
+                    <h1 className={`text-4xl lg:text-5xl font-bold mb-4 ${isArabic ? 'font-cairo' : 'font-outfit'}`}>
+                        {isArabic ? 'الملاحظة الإلكترونية' : 'E-Note'}
+                    </h1>
+                    <p className="text-white/90 text-lg max-w-2xl mx-auto leading-relaxed">
+                        {isArabic ? 'طلب مذكرة المعلومات التعميرية عبر الإنترنت' : 'Demande de note de renseignements en ligne'}
+                    </p>
+                </div>
+            </div>
+
+            <div className={`container mx-auto px-4 lg:px-8 py-16 ${isArabic ? 'rtl' : 'ltr'}`}>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                    
+                    {/* Main Content Area */}
+                    <div className="lg:col-span-2">
+                        <div className="bg-white rounded-[40px] shadow-xl shadow-slate-200/50 border border-slate-100 p-8 lg:p-12 relative overflow-hidden h-full">
+                            <div className="flex items-center gap-4 mb-10 border-b border-slate-100 pb-6">
+                                <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center shrink-0 shadow-inner">
+                                    <FileText size={32} />
+                                </div>
+                                <div>
+                                    <h2 className={`text-2xl font-bold text-slate-900 ${isArabic ? 'font-cairo' : 'font-outfit'}`}>
+                                        {isArabic ? 'مذكرة المعلومات' : 'Note de renseignements'}
+                                    </h2>
+                                    <p className="text-slate-500 text-sm">
+                                        {isArabic ? 'يرجى ملء الاستمارة أدناه ببيانات دقيقة' : 'Veuillez remplir le formulaire avec des informations exactes'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {submitted ? (
+                                <div className="text-center py-12 space-y-6">
+                                    <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <BadgeCheck size={40} />
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-gray-800">
+                                        {isArabic ? 'تم الإرسال بنجاح' : 'Envoyé avec succès'}
+                                    </h3>
+                                    <p className="text-gray-600 max-w-md mx-auto leading-relaxed">
+                                        {isArabic 
+                                            ? 'لقد استلمنا طلبك لمذكرة المعلومات وسنعالجه في أقرب وقت ممكن.' 
+                                            : 'Nous avons bien reçu votre demande de note de renseignements et nous la traiterons dans les plus brefs délais.'}
+                                    </p>
+                                    <button 
+                                        onClick={() => setSubmitted(false)}
+                                        className="px-8 py-4 bg-primary text-white rounded-2xl font-bold hover:bg-primary/90 transition-all shadow-lg"
+                                    >
+                                        {isArabic ? 'إرسال طلب آخر' : 'Envoyer une autre demande'}
+                                    </button>
+                                </div>
+                            ) : (
+                                <form onSubmit={handleNext} className="space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الصفة' : 'Civilité'} (*)
+                                            </label>
+                                            <select 
+                                                required
+                                                value={formData.civilite}
+                                                onChange={(e) => setFormData({...formData, civilite: e.target.value})}
+                                                className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-slate-50/50"
+                                            >
+                                                <option value="Monsieur">Monsieur</option>
+                                                <option value="Madame">Madame</option>
+                                                <option value="Mademoiselle">Mademoiselle</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'بصفته' : 'En qualité de'} (*)
+                                            </label>
+                                            <select 
+                                                required
+                                                value={formData.qualite}
+                                                onChange={(e) => setFormData({...formData, qualite: e.target.value})}
+                                                className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-slate-50/50"
+                                            >
+                                                <option value="Propriétaire">Propriétaire</option>
+                                                <option value="Architecte">Architecte, géomètre, topographe</option>
+                                                <option value="Notaire">Avocat, Notaire</option>
+                                                <option value="Mandataire">Mandataire</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الاسم والنسب' : 'Nom et Prénom'} (*)
+                                            </label>
+                                            <div className="relative">
+                                                <input 
+                                                    type="text"
+                                                    required
+                                                    value={formData.nomPrenom}
+                                                    onChange={(e) => setFormData({...formData, nomPrenom: e.target.value})}
+                                                    placeholder={isArabic ? 'الاسم الكامل' : 'Votre nom complet'}
+                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
+                                                />
+                                                <User className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'رقم البطاقة الوطنية / الوضع القانوني' : 'C.I.N / Statut'} (*)
+                                            </label>
+                                            <div className="relative">
+                                                <input 
+                                                    type="text"
+                                                    required
+                                                    value={formData.cinStatut}
+                                                    onChange={(e) => setFormData({...formData, cinStatut: e.target.value})}
+                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
+                                                />
+                                                <BadgeCheck className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الهاتف' : 'Téléphone'}
+                                            </label>
+                                            <div className="relative">
+                                                <input 
+                                                    type="tel"
+                                                    value={formData.telephone}
+                                                    onChange={(e) => setFormData({...formData, telephone: e.target.value})}
+                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
+                                                />
+                                                <Phone className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'البريد الإلكتروني' : 'E-mail'} (*)
+                                            </label>
+                                            <div className="relative">
+                                                <input 
+                                                    type="email"
+                                                    required
+                                                    value={formData.email}
+                                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
+                                                />
+                                                <Mail className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'العنوان' : 'Adresse'}
+                                            </label>
+                                            <div className="relative">
+                                                <textarea 
+                                                    rows={3}
+                                                    value={formData.adresse}
+                                                    onChange={(e) => setFormData({...formData, adresse: e.target.value})}
+                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white resize-none`}
+                                                />
+                                                <MapPin className={`absolute top-4 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-end pt-8">
+                                        <button 
+                                            type="submit"
+                                            disabled={loading}
+                                            className="px-10 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl transition-all shadow-lg shadow-primary/20 flex items-center gap-2 font-bold group disabled:opacity-50"
+                                        >
+                                            {loading ? (
+                                                <Loader2 size={24} className="animate-spin" />
+                                            ) : (
+                                                <>
+                                                    {isArabic ? 'تقديم الطلب' : 'Soumettre la demande'}
+                                                    <ChevronRight size={20} className={`transition-transform group-hover:translate-x-1 ${isArabic ? 'rotate-180' : ''}`} />
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Sidebar Area */}
+                    <div className="space-y-8">
+                        {/* Suivi Box */}
+                        <div className="bg-secondary text-white rounded-[40px] p-8 shadow-xl shadow-secondary/20 relative overflow-hidden group">
+                            <div className="relative z-10">
+                                <h3 className={`text-xl font-bold mb-4 ${isArabic ? 'font-cairo' : 'font-outfit'}`}>
+                                    {isArabic ? 'تتبع طلباتك' : 'Suivi de votre E-Note'}
+                                </h3>
+                                <p className="text-white/80 mb-8 text-sm leading-relaxed">
+                                    {isArabic 
+                                        ? 'هل قمت بتقديم طلب مسبق لمذكرة المعلومات؟ تتبع حالة طلبك هنا.' 
+                                        : 'Avez-vous déjà soumis une demande de note de renseignements ? Suivez son état de traitement.'}
+                                </p>
+                                <Link 
+                                    href="/services-en-ligne/e-note/suivre" 
+                                    className="w-full py-4 bg-white text-secondary rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-slate-50 transition-all shadow-lg"
+                                >
+                                    {isArabic ? 'تتبع الطلب' : 'Accéder au suivi'}
+                                    <ArrowRight size={18} className={isArabic ? 'rotate-180' : ''} />
+                                </Link>
+                            </div>
+                            <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700" />
+                        </div>
+
+                        {/* Info Box */}
+                        <div className="bg-white rounded-[40px] p-8 shadow-xl shadow-slate-200/50 border border-slate-100">
+                            <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                                <BookOpen size={20} className="text-primary" />
+                                {isArabic ? 'دليل المستخدم' : 'Informations utiles'}
+                            </h3>
+                            <div className="space-y-6">
+                                {[
+                                    { fr: 'Traitement rapide', ar: 'معالجة سريعة', icon: Clock },
+                                    { fr: 'Valeur juridique', ar: 'قيمة قانونية كاملة', icon: BadgeCheck },
+                                    { fr: 'Dossier numérisé', ar: 'ملف مؤرشف إلكترونياً', icon: FileText }
+                                ].map((step, idx) => (
+                                    <div key={idx} className={`flex items-start gap-4 ${isArabic ? 'flex-row-reverse text-right' : ''}`}>
+                                        <div className="w-10 h-10 rounded-xl bg-slate-50 text-primary flex items-center justify-center shrink-0 border border-slate-100 shadow-sm">
+                                            <step.icon size={20} />
+                                        </div>
+                                        <div className="pt-1">
+                                            <span className="text-slate-900 font-bold text-sm block">{isArabic ? step.ar : step.fr}</span>
+                                            <span className="text-slate-500 text-xs">
+                                                {isArabic ? 'تفاصيل الخدمة المقدمة' : 'Détails du service'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    );
+}

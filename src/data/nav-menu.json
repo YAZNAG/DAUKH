@@ -1,0 +1,285 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "label": "Accueil",
+      "label_ar": "الرئيسية",
+      "href": "/",
+      "parent_id": null,
+      "sort_order": 0,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 2,
+      "label": "Présentation",
+      "label_ar": "تقديم",
+      "href": "/presentation",
+      "parent_id": null,
+      "sort_order": 1,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 8,
+      "label": "Création",
+      "label_ar": "إحداث",
+      "href": "/presentation/creation",
+      "parent_id": 2,
+      "sort_order": 0,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 9,
+      "label": "Missions et Attributions",
+      "label_ar": "مهام واختصاصات",
+      "href": "/presentation/missions-et-attributions",
+      "parent_id": 2,
+      "sort_order": 1,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 10,
+      "label": "Champs d'action territoriale",
+      "label_ar": "مجالات التدخل الترابي",
+      "href": "/presentation/champs-d-action-territoriale",
+      "parent_id": 2,
+      "sort_order": 2,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 11,
+      "label": "Organisation structurelle",
+      "label_ar": "الهيكل التنظيمي",
+      "href": "/presentation/organisation-structurelle",
+      "parent_id": 2,
+      "sort_order": 3,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 12,
+      "label": "Responsables de l'AUDOE",
+      "label_ar": "مسؤولو الوكالة",
+      "href": "/presentation/responsables-auoea",
+      "parent_id": 2,
+      "sort_order": 4,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 3,
+      "label": "Gestion Urbaine",
+      "label_ar": "التدبير الحضري",
+      "href": "/gestion-urbaine",
+      "parent_id": null,
+      "sort_order": 2,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 13,
+      "label": "Procédures d'autorisation",
+      "label_ar": "مسطرة الدراسة",
+      "href": "/gestion-urbaine/procedures-d-autorisation",
+      "parent_id": 3,
+      "sort_order": 0,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 14,
+      "label": "Assistance technique et architecturale",
+      "label_ar": "المساعدة التقنية والمعمارية",
+      "href": "/gestion-urbaine/assistance-technique-et-architecturale",
+      "parent_id": 3,
+      "sort_order": 1,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 15,
+      "label": "Contrôle de chantier",
+      "label_ar": "مراقبة الأوراش",
+      "href": "/gestion-urbaine/controle-de-chantier",
+      "parent_id": 3,
+      "sort_order": 2,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 4,
+      "label": "Planification Urbaine",
+      "label_ar": "التخطيط الحضري",
+      "href": "/planification-urbaine",
+      "parent_id": null,
+      "sort_order": 3,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 16,
+      "label": "Documents d'urbanisme",
+      "label_ar": "وثائق التعمير",
+      "href": "/planification-urbaine/documents-d-urbanisme",
+      "parent_id": 4,
+      "sort_order": 0,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 17,
+      "label": "Études urbanistiques",
+      "label_ar": "الدراسات العامة",
+      "href": "/article/etudes-urbanistiques-et-architecurales",
+      "parent_id": 4,
+      "sort_order": 1,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 5,
+      "label": "Services en Ligne",
+      "label_ar": "الخدمات الرقمية",
+      "href": "/services-en-ligne",
+      "parent_id": null,
+      "sort_order": 4,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 18,
+      "label": "Pré-instruction en ligne",
+      "label_ar": "المعالجة المسبقة عبر الإنترنت",
+      "href": "/services-en-ligne/pre-instruction-en-ligne",
+      "parent_id": 5,
+      "sort_order": 0,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 19,
+      "label": "E-Note",
+      "label_ar": "الملاحظة الإلكترونية",
+      "href": "/services-en-ligne/e-note",
+      "parent_id": 5,
+      "sort_order": 1,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 20,
+      "label": "Réclamation en ligne",
+      "label_ar": "الشكاوى عبر الإنترنت",
+      "href": "https://matnuhpv.chikaya.ma/index.php?page=citoyen.AccueilCitoyen",
+      "parent_id": 5,
+      "sort_order": 2,
+      "is_external": true,
+      "is_visible": true
+    },
+    {
+      "id": 21,
+      "label": "Demande d'informations",
+      "label_ar": "طلب المعلومات",
+      "href": "/services-en-ligne/demande-d-informations",
+      "parent_id": 5,
+      "sort_order": 3,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 22,
+      "label": "Documents d'urbanisme en ligne",
+      "label_ar": "وثائق التعمير عبر الإنترنت",
+      "href": "https://taamir.gov.ma/karazal/",
+      "parent_id": 5,
+      "sort_order": 4,
+      "is_external": true,
+      "is_visible": true
+    },
+    {
+      "id": 23,
+      "label": "Bureau d'Ordre Digital",
+      "label_ar": "مكتب الضبط الرقمي",
+      "href": "https://bodigital.gov.ma/index.php?page=courrier.FormulaireDemande&idOrg=5373&h=fd60a52d4d38a0c07970b3822d7c5286f0424ec50c7b1109e6d87eebbc3419c0",
+      "parent_id": 5,
+      "sort_order": 5,
+      "is_external": true,
+      "is_visible": true
+    },
+    {
+      "id": 24,
+      "label": "AJAL",
+      "label_ar": "منصة أجل",
+      "href": "https://ajal.finances.gov.ma/ajal/login",
+      "parent_id": 5,
+      "sort_order": 6,
+      "is_external": true,
+      "is_visible": true
+    },
+    {
+      "id": 6,
+      "label": "Réglementation",
+      "label_ar": "النصوص القانونية",
+      "href": "/reglementation",
+      "parent_id": null,
+      "sort_order": 5,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 25,
+      "label": "Dahirs",
+      "label_ar": "ظهائر",
+      "href": "/reglementation/dahirs",
+      "parent_id": 6,
+      "sort_order": 0,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 26,
+      "label": "Décrets",
+      "label_ar": "مراسيم",
+      "href": "/reglementation/decrets",
+      "parent_id": 6,
+      "sort_order": 1,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 27,
+      "label": "Circulaires",
+      "label_ar": "دوريات",
+      "href": "/reglementation/circulaires",
+      "parent_id": 6,
+      "sort_order": 2,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 28,
+      "label": "Arrêtés",
+      "label_ar": "قرارات",
+      "href": "/reglementation/arretes",
+      "parent_id": 6,
+      "sort_order": 3,
+      "is_external": false,
+      "is_visible": true
+    },
+    {
+      "id": 7,
+      "label": "Actualités",
+      "label_ar": "أخبار",
+      "href": "/actualites",
+      "parent_id": null,
+      "sort_order": 6,
+      "is_external": false,
+      "is_visible": true
+    }
+  ],
+  "nextId": 31
+}
