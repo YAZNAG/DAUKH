@@ -71,29 +71,7 @@ function filterArticlesByLanguage(articles: any[], targetLang: 'fr' | 'ar'): any
     });
 }
 
-// Helper to map articles to real photos based on content/title
-const getRealImageForArticle = (title: string, defaultImage: string | null | undefined) => {
-    if (!title) return '/images/actu/media_1.jpg';
-    const t = title.toLowerCase();
-    
-    // Smart keyword mapping
-    if (t.includes('conseil') || t.includes('administration') || t.includes('المجلس')) return '/images/actu/conseil_admin.png';
-    if (t.includes('caravane') || t.includes('proximité') || t.includes('قافلة')) return '/images/actu/caravane_proximite.png';
-    if (t.includes('mre') || t.includes('marocains') || t.includes('مغاربة')) return '/images/actu/mre_accueil.png';
-    if (t.includes('mois') || t.includes('urbain') || t.includes('شهر')) return '/images/actu/mois_urbain.png';
-    if (t.includes('bir') || t.includes('gandouz') || t.includes('بئر')) return '/images/actu/bir_gandouz.png';
-    if (t.includes('offre') || t.includes('marché') || t.includes('طلب')) return '/images/bandeau-marches-publics-appel-offre.jpg';
-    if (t.includes('décision') || t.includes('concours') || t.includes('قرار')) return '/images/decision.jpg';
-    
-    // If it's already a local real image, keep it
-    if (defaultImage && defaultImage.startsWith('/images/')) {
-        return defaultImage;
-    }
-    
-    // Force fallback to real media images for any generated/missing images
-    const num = (title.length % 10) + 1; // Pick consistently based on title length
-    return `/images/actu/media_${num}.jpg`;
-};
+
 
 export default async function ActualitesPage({
     searchParams
@@ -168,7 +146,7 @@ export default async function ActualitesPage({
                 {paginatedArticles && paginatedArticles.length > 0 ? (
                     <>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 max-w-7xl mx-auto">
-                            {paginatedArticles.map((article) => {
+                            {paginatedArticles.map((article, index) => {
                                 const category = dbCategories?.find(c => c.id === article.category_id);
                                 return (
                                     <Link
@@ -176,13 +154,17 @@ export default async function ActualitesPage({
                                         href={`/article/${article.slug}`}
                                         className="group bg-white rounded-2xl md:rounded-[2rem] shadow-2xl shadow-slate-200/50 hover:shadow-primary/10 hover:-translate-y-2 transition-all duration-500 overflow-hidden border border-slate-100 flex flex-col"
                                     >
-                                        <div className="aspect-[4/3] overflow-hidden bg-slate-100 relative">
+                                        <div className="aspect-[4/3] overflow-hidden bg-slate-100 relative flex items-center justify-center">
                                             <img
-                                                src={cleanImageUrl(getRealImageForArticle(article.title, article.image_url))}
+                                                src="/images/actualite_bg.png"
                                                 alt={article.title}
-                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                                className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                            {/* Logo Overlay */}
+                                            <div className="absolute inset-0 flex items-center justify-center z-0 pointer-events-none">
+                                                <img src="/images/au_dakhla_logo.png" alt="AUD Logo" className="w-20 md:w-28 h-auto opacity-[0.85] mix-blend-multiply drop-shadow-xl" />
+                                            </div>
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10" />
                                             {/* Category badge */}
                                             {category && (
                                                 <div className="absolute top-4 left-4">

@@ -119,26 +119,7 @@ function removeProblematicContent(html: string): string {
     return cleaned.trim();
 }
 
-// Helper to map articles to real photos based on content/title
-const getRealImageForArticle = (title: string, defaultImage: string | null | undefined) => {
-    if (!title) return '/images/actu/media_1.jpg';
-    const t = title.toLowerCase();
-    
-    if (t.includes('conseil') || t.includes('administration') || t.includes('المجلس')) return '/images/actu/conseil_admin.png';
-    if (t.includes('caravane') || t.includes('proximité') || t.includes('قافلة')) return '/images/actu/caravane_proximite.png';
-    if (t.includes('mre') || t.includes('marocains') || t.includes('مغاربة')) return '/images/actu/mre_accueil.png';
-    if (t.includes('mois') || t.includes('urbain') || t.includes('شهر')) return '/images/actu/mois_urbain.png';
-    if (t.includes('bir') || t.includes('gandouz') || t.includes('بئر')) return '/images/actu/bir_gandouz.png';
-    if (t.includes('offre') || t.includes('marché') || t.includes('طلب')) return '/images/bandeau-marches-publics-appel-offre.jpg';
-    if (t.includes('décision') || t.includes('concours') || t.includes('قرار')) return '/images/decision.jpg';
-    
-    if (defaultImage && defaultImage.startsWith('/images/')) {
-        return defaultImage;
-    }
-    
-    const num = (title.length % 10) + 1;
-    return `/images/actu/media_${num}.jpg`;
-};
+
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -261,7 +242,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         title: finalTitle,
         description: contentIntro ? contentIntro.replace(/<[^>]*>/g, '').slice(0, 200) : `Article - Agence Urbaine de Dakhla`,
         slug: slug,
-        imageUrl: cleanImageUrl(getRealImageForArticle(finalTitle, article.image_url)),
+        imageUrl: "/images/actualite_bg.png",
         datePublished: article.created_at || new Date().toISOString(),
         dateModified: article.updated_at || article.created_at,
     });
@@ -311,8 +292,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                     )}
 
                     {article.image_url !== false && (
-                        <div className="mb-12 w-full rounded-[2.5rem] overflow-hidden bg-slate-100 shadow-xl border-4 border-white">
-                            <img src={cleanImageUrl(getRealImageForArticle(finalTitle, article.image_url))} alt={finalTitle} className="w-full h-auto object-cover max-h-[600px] hover:scale-105 transition-transform duration-700" />
+                        <div className="mb-12 w-full rounded-[2.5rem] overflow-hidden bg-slate-50 shadow-xl border-4 border-white relative flex items-center justify-center aspect-video md:aspect-[21/9]">
+                            <img src="/images/actualite_bg.png" alt={finalTitle} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                            {/* Logo Overlay */}
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                                <img src="/images/au_dakhla_logo.png" alt="AUD Logo" className="w-32 md:w-48 lg:w-64 h-auto opacity-[0.85] mix-blend-multiply drop-shadow-2xl" />
+                            </div>
                         </div>
                     )}
 

@@ -9,7 +9,7 @@ const E_SERVICES = [
         id: 'enote',
         titleFr: 'E-NOTE',
         titleAr: 'المذكرة الإلكترونية',
-        image: '/images/eservice_enote.png',
+        image: '/images/E_note_renseig.png',
         actions: [
             { labelFr: 'Déposer', labelAr: 'إيداع', href: '/services-en-ligne/e-note' },
             { labelFr: 'Suivre', labelAr: 'تتبع', href: '/services-en-ligne/e-note/suivre' }
@@ -21,7 +21,7 @@ const E_SERVICES = [
         id: 'preinstruction',
         titleFr: 'PRÉ-INSTRUCTIONS',
         titleAr: 'التعليمات المسبقة',
-        image: '/images/eservice_preinstruction.png',
+        image: '/images/E_instruction.png',
         actions: [
             { labelFr: 'Déposer', labelAr: 'إيداع', href: '/services-en-ligne/pre-instruction-en-ligne' },
             { labelFr: 'Suivre', labelAr: 'تتبع', href: '/services-en-ligne/pre-instruction-en-ligne/suivre' }
@@ -33,7 +33,7 @@ const E_SERVICES = [
         id: 'ereclamation',
         titleFr: 'E-RÉCLAMATION',
         titleAr: 'الشكايات الإلكترونية',
-        image: '/images/eservice_reclamation.png',
+        image: '/images/reclamations.png',
         actions: [
             { labelFr: 'Déposer', labelAr: 'إيداع', href: 'https://matnuhpv.chikaya.ma/index.php?page=citoyen.AccueilCitoyen' },
             { labelFr: 'Suivre', labelAr: 'تتبع', href: 'https://matnuhpv.chikaya.ma/index.php?page=citoyen.SuivreDemande' }
@@ -56,7 +56,7 @@ const E_SERVICES = [
         id: 'demande-info',
         titleFr: 'DEMANDE D\'INFORMATION',
         titleAr: 'طلب المعلومات',
-        image: '/images/pdar_imlili.jpg',
+        image: '/images/demande_info_fr.jpg',
         actions: [
             { labelFr: 'Déposer', labelAr: 'إيداع', href: '/#contact' },
             { labelFr: 'Suivre', labelAr: 'تتبع', href: '/#contact' }
@@ -68,7 +68,7 @@ const E_SERVICES = [
         id: 'bureau-ordre',
         titleFr: 'BUREAU D\'ORDRE DIGITAL',
         titleAr: 'مكتب الضبط الرقمي',
-        image: '/images/siege_auoea.jpg',
+        image: '/images/bureau_ordre_digital.png',
         actions: [
             { labelFr: 'Déposer', labelAr: 'إيداع', href: 'https://bodigital.gov.ma/index.php?page=courrier.FormulaireDemande' },
             { labelFr: 'Suivre', labelAr: 'تتبع', href: 'https://bodigital.gov.ma/index.php?page=courrier.SuiviFormulaireDemande' }

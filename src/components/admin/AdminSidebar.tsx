@@ -43,11 +43,7 @@ const navItems = [
     href: "/admin/formulaires",
     icon: Files,
   },
-  {
-    label: "Messages",
-    href: "/admin/messages",
-    icon: MessageSquare,
-  },
+
   {
     label: "Paramètres",
     href: "/admin/settings",
