@@ -102,7 +102,7 @@ export default function GeoPortailPage() {
                             <div className="relative">
                                 {/* Visual representation of a map interface */}
                                 <div className="aspect-square bg-slate-100 rounded-[40px] border-8 border-white shadow-2xl relative overflow-hidden">
-                                    <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80')] opacity-40 bg-cover bg-center" />
+                                    <div className="absolute inset-0 bg-[url('/images/geoportail_dakhla.png')] opacity-60 bg-cover bg-center" />
                                     <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
                                     
                                     {/* UI Overlays */}

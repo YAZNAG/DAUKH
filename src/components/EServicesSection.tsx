@@ -45,7 +45,7 @@ const E_SERVICES = [
         id: 'geoportail',
         titleFr: 'GÉO-PORTAIL',
         titleAr: 'البوابة الجغرافية',
-        image: '/images/geoportail_dakhla_map.jpg',
+        image: '/images/geoportail_dakhla.png',
         actions: [
             { labelFr: 'Consulter', labelAr: 'استشارة', href: 'https://taamir.gov.ma/karazal/' }
         ],
