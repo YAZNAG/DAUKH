@@ -10,55 +10,59 @@ export default function ContactForm() {
     const isAr = language === 'ar';
     
     const [formData, setFormData] = useState({
-        nom: "",
-        email: "",
-        sujet: "",
-        message: ""
+      nom: "",
+      email: "",
+      sujet: "",
+      message: "",
+      reference: "",
+      province: "",
+      commune: "",
+      projectNature: "",
+      phone: ""
     });
     
-    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+    const [file, setFile] = useState<File | null>(null);
     const [errorMessage, setErrorMessage] = useState("");
+    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setStatus('loading');
-        setErrorMessage("");
+      e.preventDefault();
+      setStatus('loading');
+      setErrorMessage('');
 
-        try {
-            const { error: insertError } = await supabase
-                .from("site_submissions")
-                .insert([
-                    {
-                        form_id: "contact",
-                        data: {
-                            nom: formData.nom,
-                            email: formData.email,
-                            sujet: formData.sujet,
-                            message: formData.message
-                        },
-                        created_at: new Date().toISOString()
-                    }
-                ]);
+      const data = new FormData();
+      data.append('nom', formData.nom);
+      data.append('email', formData.email);
+      data.append('sujet', formData.sujet);
+      data.append('message', formData.message);
+      data.append('reference', formData.reference);
+      data.append('province', formData.province);
+      data.append('commune', formData.commune);
+      data.append('projectNature', formData.projectNature);
+      data.append('phone', formData.phone);
+      if (file) {
+        data.append('attachment', file);
+      }
 
-            if (insertError) {
-                // Also double check if we can insert into fallback tables for compatibility
-                await supabase.from("contact_submissions").insert([{
-                    name: formData.nom,
-                    email: formData.email,
-                    subject: formData.sujet,
-                    message: formData.message,
-                    created_at: new Date().toISOString()
-                }]);
-                // We ignore the error here as we primarily want site_submissions to work
-            }
-
-            setStatus('success');
-            setFormData({ nom: "", email: "", sujet: "", message: "" });
-        } catch (err: any) {
-            console.error("Submission error:", err);
-            setStatus('error');
-            setErrorMessage(err.message || "Une erreur est survenue.");
+      try {
+        const res = await fetch('/api/enote-contact', {
+          method: 'POST',
+          body: data,
+        });
+        const json = await res.json();
+        if (json.success) {
+          setStatus('success');
+          setFormData({ nom: "", email: "", sujet: "", message: "", reference: "", province: "", commune: "", projectNature: "", phone: "" });
+          setFile(null);
+        } else {
+          setStatus('error');
+          setErrorMessage(json.error || 'Une erreur est survenue.');
         }
+      } catch (err: any) {
+        console.error('Submission error:', err);
+        setStatus('error');
+        setErrorMessage(err.message || 'Une erreur est survenue.');
+      }
     };
 
     if (status === 'success') {
@@ -92,54 +96,123 @@ export default function ContactForm() {
 
             <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                        <label htmlFor="nom" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_name")}</label>
-                        <input 
-                            required
-                            type="text" 
-                            id="nom" 
-                            value={formData.nom}
-                            onChange={(e) => setFormData({...formData, nom: e.target.value})}
-                            className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg" 
-                            placeholder={t("cnt_form_name_ph")} 
-                        />
-                    </div>
-                    <div className="space-y-3">
-                        <label htmlFor="email" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_email")}</label>
-                        <input 
-                            required
-                            type="email" 
-                            id="email" 
-                            value={formData.email}
-                            onChange={(e) => setFormData({...formData, email: e.target.value})}
-                            className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg" 
-                            placeholder={t("cnt_form_email_ph")} 
-                        />
-                    </div>
-                </div>
-                <div className="space-y-3">
-                    <label htmlFor="sujet" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_subject")}</label>
-                    <input 
-                        required
-                        type="text" 
-                        id="sujet" 
-                        value={formData.sujet}
-                        onChange={(e) => setFormData({...formData, sujet: e.target.value})}
-                        className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg" 
-                        placeholder={t("cnt_form_subject_ph")} 
+                  <div className="space-y-3">
+                    <label htmlFor="nom" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_name")}</label>
+                    <input
+                      required
+                      type="text"
+                      id="nom"
+                      value={formData.nom}
+                      onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder={t("cnt_form_name_ph")}
                     />
+                  </div>
+                  <div className="space-y-3">
+                    <label htmlFor="email" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_email")}</label>
+                    <input
+                      required
+                      type="email"
+                      id="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder={t("cnt_form_email_ph")}
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label htmlFor="reference" className="text-base font-bold text-slate-700 ml-1 block">Référence foncière</label>
+                    <input
+                      required
+                      type="text"
+                      id="reference"
+                      value={formData.reference}
+                      onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder="Ex: 10405"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label htmlFor="province" className="text-base font-bold text-slate-700 ml-1 block">Province</label>
+                    <input
+                      required
+                      type="text"
+                      id="province"
+                      value={formData.province}
+                      onChange={(e) => setFormData({ ...formData, province: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder="Ex: Aousserd"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label htmlFor="commune" className="text-base font-bold text-slate-700 ml-1 block">Commune</label>
+                    <input
+                      required
+                      type="text"
+                      id="commune"
+                      value={formData.commune}
+                      onChange={(e) => setFormData({ ...formData, commune: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder="Ex: Bir Gandouz"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label htmlFor="projectNature" className="text-base font-bold text-slate-700 ml-1 block">Nature du projet</label>
+                    <input
+                      required
+                      type="text"
+                      id="projectNature"
+                      value={formData.projectNature}
+                      onChange={(e) => setFormData({ ...formData, projectNature: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder="Ex: Construction"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <label htmlFor="phone" className="text-base font-bold text-slate-700 ml-1 block">Téléphone</label>
+                    <input
+                      required
+                      type="text"
+                      id="phone"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                      placeholder="Ex: +212..."
+                    />
+                  </div>
+                </div>
+                <div className="space-y-3 mt-6">
+                  <label className="text-base font-bold text-slate-700 block">Pièce jointe (optionnelle)</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    className="w-full"
+                  />
                 </div>
                 <div className="space-y-3">
-                    <label htmlFor="message" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_msg")}</label>
-                    <textarea 
-                        required
-                        id="message" 
-                        rows={5} 
-                        value={formData.message}
-                        onChange={(e) => setFormData({...formData, message: e.target.value})}
-                        className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all resize-none placeholder:text-slate-400 text-slate-900 text-lg" 
-                        placeholder={t("cnt_form_msg_ph")}
-                    ></textarea>
+                  <label htmlFor="sujet" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_subject")}</label>
+                  <input
+                    required
+                    type="text"
+                    id="sujet"
+                    value={formData.sujet}
+                    onChange={(e) => setFormData({ ...formData, sujet: e.target.value })}
+                    className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 text-lg"
+                    placeholder={t("cnt_form_subject_ph")}
+                  />
+                </div>
+                <div className="space-y-3">
+                  <label htmlFor="message" className="text-base font-bold text-slate-700 ml-1 block">{t("cnt_form_msg")}</label>
+                  <textarea
+                    required
+                    id="message"
+                    rows={5}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    className="w-full px-6 py-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all resize-none placeholder:text-slate-400 text-slate-900 text-lg"
+                    placeholder={t("cnt_form_msg_ph")}
+                  />
                 </div>
 
                 {status === 'error' && (

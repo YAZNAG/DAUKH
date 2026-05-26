@@ -28,20 +28,36 @@ export default function FormResponsesPage() {
       if (id === "e-note") {
         formTitle = "Note de Renseignements";
         fields = [
-          { name: "civilite", label: "Civilité" },
-          { name: "nomPrenom", label: "Nom & Prénom" },
-          { name: "cinStatut", label: "CIN/Statut" },
-          { name: "telephone", label: "Téléphone" },
-          { name: "email", label: "Email" },
-          { name: "qualite", label: "Qualité" },
-          { name: "adresse", label: "Adresse" }
+          { name: "nomComplet", label: "Nom complet" },
+          { name: "adresse", label: "Adresse" },
+          { name: "cin", label: "CIN" },
+          { name: "pourCompteDe", label: "Pour le compte de" },
+          { name: "situeA", label: "Localisation" },
+          { name: "commune", label: "Commune" },
+          { name: "province", label: "Province" },
+          { name: "typePropriete", label: "Type Propriété" },
+          { name: "referenceFonciere", label: "Titre/Réquisition" },
+          { name: "natureProjet", label: "Nature projet" },
+          { name: "has_files", label: "Nbr Fichiers" },
+          { name: "file_names", label: "Fichiers" }
         ];
       } else if (id === "pre-instruction") {
         formTitle = "Pré-instruction en Ligne";
         fields = [
-          { name: "nom", label: "Nom complet" },
-          { name: "email", label: "Email" },
-          { name: "description", label: "Description" },
+          { name: "date", label: "Date" },
+          { name: "natureProjet", label: "Nature projet" },
+          { name: "commune", label: "Commune" },
+          { name: "maitreOuvrage", label: "Maitre d'ouvrage" },
+          { name: "maitreOeuvre", label: "Maitre d'oeuvre" },
+          { name: "montantInvestissement", label: "Montant (Dhs)" },
+          { name: "surfaceTerrain", label: "Surface Terrain" },
+          { name: "surfaceBatie", label: "Surface Bâtie" },
+          { name: "surfacePlanchers", label: "Surface Planchers" },
+          { name: "cos", label: "COS" },
+          { name: "cus", label: "CUS" },
+          { name: "nombreEmplois", label: "Emplois" },
+          { name: "consistanceProjet", label: "Consistance" },
+          { name: "has_files", label: "Nbr Fichiers" },
           { name: "file_names", label: "Fichiers" }
         ];
       } else {

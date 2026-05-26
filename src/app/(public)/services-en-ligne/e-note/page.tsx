@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguageStore } from "@/store/languageStore";
-import { FileText, ChevronRight, User, Mail, Phone, MapPin, BadgeCheck, Loader2, ArrowRight, BookOpen, Clock } from "lucide-react";
+import { FileText, ChevronRight, User, Mail, Phone, MapPin, BadgeCheck, Loader2, ArrowRight, BookOpen, Clock, UploadCloud } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "react-hot-toast";
@@ -11,14 +11,18 @@ export default function ENotePage() {
     const { language, t } = useLanguageStore();
     const isArabic = language === 'ar';
     const [formData, setFormData] = useState({
-        civilite: "Monsieur",
-        nomPrenom: "",
-        cinStatut: "",
+        nomComplet: "",
         adresse: "",
-        telephone: "",
-        email: "",
-        qualite: "Propriétaire"
+        cin: "",
+        pourCompteDe: "",
+        situeA: "",
+        commune: "",
+        province: "",
+        typePropriete: "titre_foncier",
+        referenceFonciere: "",
+        natureProjet: "",
     });
+    const [files, setFiles] = useState<FileList | null>(null);
 
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
@@ -28,9 +32,15 @@ export default function ENotePage() {
         setLoading(true);
         
         try {
+            const submissionData = {
+                ...formData,
+                has_files: files ? files.length : 0,
+                file_names: files ? Array.from(files).map(f => f.name).join(", ") : ""
+            };
+
             const { error } = await supabase.from("site_submissions").insert({
                 form_id: "e-note",
-                data: formData
+                data: submissionData
             });
 
             if (error) throw error;
@@ -115,117 +125,303 @@ export default function ENotePage() {
                             ) : (
                                 <form onSubmit={handleNext} className="space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {/* Nom complet */}
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الإسم الكامل' : 'Nom complet'} (*)
+                                            </label>
+                                            <input 
+                                                type="text"
+                                                required
+                                                value={formData.nomComplet}
+                                                onChange={(e) => setFormData({...formData, nomComplet: e.target.value})}
+                                                placeholder={isArabic ? 'الإسم الكامل' : 'Votre nom complet'}
+                                                className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                            />
+                                        </div>
+
+                                        {/* Adresse */}
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'العنوان' : 'Adresse'} (*)
+                                            </label>
+                                            <input 
+                                                type="text"
+                                                required
+                                                value={formData.adresse}
+                                                onChange={(e) => setFormData({...formData, adresse: e.target.value})}
+                                                placeholder={isArabic ? 'العنوان' : 'Votre adresse'}
+                                                className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                            />
+                                        </div>
+
+                                        {/* CIN */}
                                         <div className="space-y-2">
                                             <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'الصفة' : 'Civilité'} (*)
+                                                {isArabic ? 'رقم ب.و.ت' : 'Numéro de CIN'} (*)
+                                            </label>
+                                            <input 
+                                                type="text"
+                                                required
+                                                value={formData.cin}
+                                                onChange={(e) => setFormData({...formData, cin: e.target.value})}
+                                                placeholder={isArabic ? 'رقم ب.و.ت' : 'Numéro de CIN'}
+                                                className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                            />
+                                        </div>
+
+                                        {/* Pour le compte de */}
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'لحساب' : 'Pour le compte de'} (*)
+                                            </label>
+                                            <input 
+                                                type="text"
+                                                required
+                                                value={formData.pourCompteDe}
+                                                onChange={(e) => setFormData({...formData, pourCompteDe: e.target.value})}
+                                                placeholder={isArabic ? 'لحساب' : 'Pour le compte de'}
+                                                className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                            />
+                                        </div>
+
+                                        {/* Informations sur le terrain */}
+                                        <div className={`md:col-span-2 mt-4 mb-2 ${isArabic ? 'text-right' : 'text-left'}`}>
+                                            <h3 className="text-lg font-bold text-primary">{isArabic ? 'المعلومات التعميرية المتعلقة بالعقار' : 'Informations sur le terrain'}</h3>
+                                            <p className="text-sm text-slate-500">{isArabic ? 'أطلب من السيد مدير الوكالة الحضرية للداخلة وادي الذهب المعلومات التعميرية المتعلقة بالعقار' : 'Demande d\'informations urbanistiques concernant le terrain'}</p>
+                                        </div>
+
+                                        {/* Situé à */}
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الواقـــــــع بـ' : 'Situé à'} (*)
+                                            </label>
+                                            <input 
+                                                type="text"
+                                                required
+                                                value={formData.situeA}
+                                                onChange={(e) => setFormData({...formData, situeA: e.target.value})}
+                                                placeholder={isArabic ? 'الواقـــــــع بـ' : 'Localisation du terrain'}
+                                                className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                            />
+                                        </div>
+
+                                        {/* Commune */}
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الجماعة الترابية' : 'Commune territoriale'} (*)
+                                            </label>
+                                            <input 
+                                                type="text"
+                                                required
+                                                value={formData.commune}
+                                                onChange={(e) => setFormData({...formData, commune: e.target.value})}
+                                                placeholder={isArabic ? 'الجماعة الترابية' : 'Commune'}
+                                                className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                            />
+                                        </div>
+
+                                        {/* Province */}
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'الإقليـــــــــم' : 'Province'} (*)
+                                            </label>
+                                            <div className="flex gap-4 mt-2">
+                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                    <input 
+                                                        type="radio" 
+                                                        name="province"
+                                                        value="Oued Eddahab"
+                                                        checked={formData.province === "Oued Eddahab"}
+                                                        onChange={(e) => setFormData({...formData, province: e.target.value})}
+                                                        className="w-5 h-5 text-primary focus:ring-primary/30"
+                                                    />
+                                                    <span className="text-slate-700">{isArabic ? 'وادي الذهب' : 'Oued Eddahab'}</span>
+                                                </label>
+                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                    <input 
+                                                        type="radio" 
+                                                        name="province"
+                                                        value="Aousserd"
+                                                        checked={formData.province === "Aousserd"}
+                                                        onChange={(e) => setFormData({...formData, province: e.target.value})}
+                                                        className="w-5 h-5 text-primary focus:ring-primary/30"
+                                                    />
+                                                    <span className="text-slate-700">{isArabic ? 'أوسرد' : 'Aousserd'}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        {/* Références foncières */}
+                                        <div className={`md:col-span-2 mt-4 mb-2 ${isArabic ? 'text-right' : 'text-left'}`}>
+                                            <h3 className="text-lg font-bold text-primary">{isArabic ? 'المراجع العقارية' : 'Références Foncières'}</h3>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-slate-700 ml-1">
+                                                {isArabic ? 'نوع الملكية' : 'Type de propriété'} (*)
                                             </label>
                                             <select 
                                                 required
-                                                value={formData.civilite}
-                                                onChange={(e) => setFormData({...formData, civilite: e.target.value})}
-                                                className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-slate-50/50"
+                                                value={formData.typePropriete}
+                                                onChange={(e) => setFormData({...formData, typePropriete: e.target.value})}
+                                                className={`w-full px-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-slate-50/50 ${isArabic ? 'text-right' : 'text-left'}`}
                                             >
-                                                <option value="Monsieur">Monsieur</option>
-                                                <option value="Madame">Madame</option>
-                                                <option value="Mademoiselle">Mademoiselle</option>
+                                                <option value="titre_foncier">{isArabic ? 'رسم عقاري' : 'Titre foncier'}</option>
+                                                <option value="requisition">{isArabic ? 'مطلب تحفيظ' : 'Réquisition d\'immatriculation'}</option>
+                                                <option value="non_immatricule">{isArabic ? 'غير محفظ' : 'Non immatriculé'}</option>
                                             </select>
                                         </div>
 
-                                        <div className="space-y-2">
+                                        {formData.typePropriete !== 'non_immatricule' && (
+                                            <div className="space-y-2">
+                                                <label className="text-sm font-bold text-slate-700 ml-1">
+                                                    {isArabic ? 'العدد' : 'Numéro'} (*)
+                                                </label>
+                                                <input 
+                                                    type="text"
+                                                    required
+                                                    value={formData.referenceFonciere}
+                                                    onChange={(e) => setFormData({...formData, referenceFonciere: e.target.value})}
+                                                    placeholder={isArabic ? 'العدد' : 'Numéro de titre ou réquisition'}
+                                                    className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white ${isArabic ? 'text-right' : 'text-left'}`}
+                                                />
+                                            </div>
+                                        )}
+
+                                        {/* Nature du projet */}
+                                        <div className={`md:col-span-2 mt-4 mb-2 ${isArabic ? 'text-right' : 'text-left'}`}>
+                                            <h3 className="text-lg font-bold text-primary">{isArabic ? 'تحديد نوعية العملية أو المشروع' : 'Détermination de la nature de l\'opération ou du projet'}</h3>
+                                        </div>
+
+                                        <div className="space-y-2 md:col-span-2">
                                             <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'بصفته' : 'En qualité de'} (*)
+                                                {isArabic ? 'نوعية العملية أو المشروع' : 'Nature du projet'} (*)
                                             </label>
                                             <select 
                                                 required
-                                                value={formData.qualite}
-                                                onChange={(e) => setFormData({...formData, qualite: e.target.value})}
-                                                className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-slate-50/50"
+                                                value={formData.natureProjet}
+                                                onChange={(e) => setFormData({...formData, natureProjet: e.target.value})}
+                                                className={`w-full px-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-slate-50/50 ${isArabic ? 'text-right' : 'text-left'}`}
                                             >
-                                                <option value="Propriétaire">Propriétaire</option>
-                                                <option value="Architecte">Architecte, géomètre, topographe</option>
-                                                <option value="Notaire">Avocat, Notaire</option>
-                                                <option value="Mandataire">Mandataire</option>
+                                                <option value="" disabled>{isArabic ? 'اختر...' : 'Sélectionner...'}</option>
+                                                <option value="investissement">{isArabic ? 'مشروع استثماري' : 'Projet d\'investissement'}</option>
+                                                <option value="autorisation">{isArabic ? 'رخصة تعمير (تقسيم، بناء، تجزئة...)' : 'Autorisation d\'urbanisme (morcellement, construction, lotissement...)'}</option>
+                                                <option value="vente_achat_location">{isArabic ? 'بيع/شراء/كراء' : 'Vente / Achat / Location'}</option>
+                                                <option value="autre">{isArabic ? 'آخر' : 'Autre'}</option>
                                             </select>
                                         </div>
-
-                                        <div className="space-y-2 md:col-span-2">
+                                        
+                                        {/* Pièces jointes */}
+                                        <div className="space-y-2 md:col-span-2 mt-4">
                                             <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'الاسم والنسب' : 'Nom et Prénom'} (*)
+                                                {isArabic ? 'الوثائق المدلى بها' : 'Documents à fournir (Pièces jointes)'}
                                             </label>
-                                            <div className="relative">
+                                            <div className="w-full border-2 border-dashed border-slate-200 rounded-[2rem] bg-slate-50/50 hover:bg-white transition-colors p-8 text-center cursor-pointer relative group shadow-inner">
+                                                <UploadCloud className="mx-auto h-12 w-12 text-slate-400 group-hover:text-primary mb-3 transition-colors" />
+                                                <p className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors font-bold">
+                                                    {files ? `${files.length} fichier(s) sélectionné(s)` : isArabic ? 'اضغط هنا أو اسحب الملفات لرفعها' : 'Cliquez ou glissez-déposez vos documents ici'}
+                                                </p>
+                                                <p className="text-xs text-slate-400 mt-1">
+                                                    Max 10MB (PDF, JPG, PNG)
+                                                </p>
                                                 <input 
-                                                    type="text"
-                                                    required
-                                                    value={formData.nomPrenom}
-                                                    onChange={(e) => setFormData({...formData, nomPrenom: e.target.value})}
-                                                    placeholder={isArabic ? 'الاسم الكامل' : 'Votre nom complet'}
-                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
+                                                    type="file" 
+                                                    className="absolute inset-0 cursor-pointer w-full h-full opacity-0" 
+                                                    id="file_upload" 
+                                                    accept=".pdf,.jpg,.jpeg,.png" 
+                                                    multiple 
+                                                    onChange={(e) => setFiles(e.target.files)}
                                                 />
-                                                <User className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
+                                            </div>
+                                            <div className="mt-8 pt-6 border-t border-slate-200" dir={isArabic ? 'rtl' : 'ltr'}>
+                                                <h3 className="text-center text-xl font-bold text-slate-900 mb-8 underline decoration-2 underline-offset-8">
+                                                    {isArabic ? 'الوثائق المدلى بها:' : 'Documents fournis:'}
+                                                </h3>
+                                                
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                                                    {/* Column 1: Immatriculée (Right in Arabic, Left in French) */}
+                                                    <div className="space-y-6">
+                                                        <h4 className="text-lg font-bold text-slate-900 text-center underline decoration-1 underline-offset-8 mb-6">
+                                                            {isArabic ? 'في حالة عقار محفظ' : 'Cas de propriété immatriculée'}
+                                                        </h4>
+                                                        <div className="space-y-0">
+                                                            {[
+                                                                { ar: 'شهادة الملكية حديثة مسلمة من طرف مصلحة المحافظة العقارية', fr: 'Certificat de propriété récent délivré par la conservation foncière' },
+                                                                { ar: 'تصميم مسلم من طرف مصلحة المسح العقاري', fr: 'Plan délivré par le service du cadastre' },
+                                                                { ar: 'مطبوع حساب المساحة يتضمن الإحداثيات مسلم من طرف مصلحة المسح العقاري', fr: 'Calcul de superficie comprenant les coordonnées délivré par le cadastre' },
+                                                                { ar: 'نسخة من البطاقة الوطنية للتعريف', fr: 'Copie de la CIN' },
+                                                                { ar: 'إضافة نسخة من القانون الأساسي للشركة (في حال كون صاحب الطلب شركة)', fr: 'Copie des statuts de l\'entreprise (si le demandeur est une entreprise)' },
+                                                                { ar: 'ترخيص أو موافقة صاحب العقار', fr: 'Autorisation ou accord du propriétaire' }
+                                                            ].map((item, idx) => (
+                                                                <label key={idx} className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
+                                                                    <span className="text-sm font-semibold text-slate-700 leading-relaxed flex-1">{isArabic ? item.ar : item.fr}</span>
+                                                                    <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
+                                                                        <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
+                                                                        <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                        </svg>
+                                                                    </div>
+                                                                </label>
+                                                            ))}
+                                                            {/* Autre */}
+                                                            <label className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
+                                                                <div className="flex items-end gap-2 flex-1">
+                                                                    <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">{isArabic ? 'آخر:' : 'Autre:'}</span>
+                                                                    <input type="text" className="flex-1 bg-transparent border-b-[1.5px] border-dotted border-slate-800 focus:border-slate-800 outline-none px-2 text-sm pb-1" />
+                                                                </div>
+                                                                <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
+                                                                    <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
+                                                                    <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                    </svg>
+                                                                </div>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Column 2: Non immatriculée (Left in Arabic, Right in French) */}
+                                                    <div className="space-y-6">
+                                                        <h4 className="text-lg font-bold text-slate-900 text-center underline decoration-1 underline-offset-8 mb-6">
+                                                            {isArabic ? 'في حالة عقار غير محفظ' : 'Cas de propriété non immatriculée'}
+                                                        </h4>
+                                                        <div className="space-y-0">
+                                                            {[
+                                                                { ar: 'وثيقة مصادق عليها تثبت ملكية العقار', fr: 'Document certifié prouvant la propriété' },
+                                                                { ar: 'تصميم طبوغرافي منجز من طرف مهندس طبوغرافي معترف به', fr: 'Plan topographique réalisé par un géomètre reconnu' },
+                                                                { ar: 'نسخة من البطاقة الوطنية للتعريف', fr: 'Copie de la CIN' },
+                                                                { ar: 'إضافة نسخة من القانون الأساسي للشركة (في حال كون صاحب الطلب شركة)', fr: 'Copie des statuts de l\'entreprise (si le demandeur est une entreprise)' },
+                                                                { ar: 'ترخيص أو موافقة صاحب العقار', fr: 'Autorisation ou accord du propriétaire' }
+                                                            ].map((item, idx) => (
+                                                                <label key={idx} className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
+                                                                    <span className="text-sm font-semibold text-slate-700 leading-relaxed flex-1">{isArabic ? item.ar : item.fr}</span>
+                                                                    <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
+                                                                        <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
+                                                                        <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                        </svg>
+                                                                    </div>
+                                                                </label>
+                                                            ))}
+                                                            {/* Autre */}
+                                                            <label className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
+                                                                <div className="flex items-end gap-2 flex-1">
+                                                                    <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">{isArabic ? 'آخر:' : 'Autre:'}</span>
+                                                                    <input type="text" className="flex-1 bg-transparent border-b-[1.5px] border-dotted border-slate-800 focus:border-slate-800 outline-none px-2 text-sm pb-1" />
+                                                                </div>
+                                                                <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
+                                                                    <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
+                                                                    <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                    </svg>
+                                                                </div>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'رقم البطاقة الوطنية / الوضع القانوني' : 'C.I.N / Statut'} (*)
-                                            </label>
-                                            <div className="relative">
-                                                <input 
-                                                    type="text"
-                                                    required
-                                                    value={formData.cinStatut}
-                                                    onChange={(e) => setFormData({...formData, cinStatut: e.target.value})}
-                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
-                                                />
-                                                <BadgeCheck className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'الهاتف' : 'Téléphone'}
-                                            </label>
-                                            <div className="relative">
-                                                <input 
-                                                    type="tel"
-                                                    value={formData.telephone}
-                                                    onChange={(e) => setFormData({...formData, telephone: e.target.value})}
-                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
-                                                />
-                                                <Phone className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2 md:col-span-2">
-                                            <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'البريد الإلكتروني' : 'E-mail'} (*)
-                                            </label>
-                                            <div className="relative">
-                                                <input 
-                                                    type="email"
-                                                    required
-                                                    value={formData.email}
-                                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white`}
-                                                />
-                                                <Mail className={`absolute top-1/2 -translate-y-1/2 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2 md:col-span-2">
-                                            <label className="text-sm font-bold text-slate-700 ml-1">
-                                                {isArabic ? 'العنوان' : 'Adresse'}
-                                            </label>
-                                            <div className="relative">
-                                                <textarea 
-                                                    rows={3}
-                                                    value={formData.adresse}
-                                                    onChange={(e) => setFormData({...formData, adresse: e.target.value})}
-                                                    className={`w-full ${isArabic ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-3.5 rounded-2xl border border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all bg-white resize-none`}
-                                                />
-                                                <MapPin className={`absolute top-4 ${isArabic ? 'right-4' : 'left-4'} text-slate-400`} size={20} />
-                                            </div>
-                                        </div>
                                     </div>
 
                                     <div className="flex justify-end pt-8">

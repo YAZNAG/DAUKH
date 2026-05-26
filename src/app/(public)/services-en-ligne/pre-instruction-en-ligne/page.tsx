@@ -13,9 +13,19 @@ export default function PreInstructionPage() {
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [formData, setFormData] = useState({
-        nom: "",
-        email: "",
-        description: "",
+        date: "",
+        natureProjet: "",
+        commune: "",
+        maitreOuvrage: "",
+        maitreOeuvre: "",
+        montantInvestissement: "",
+        surfaceTerrain: "",
+        surfaceBatie: "",
+        surfacePlanchers: "",
+        cos: "",
+        cus: "",
+        nombreEmplois: "",
+        consistanceProjet: "",
     });
     const [files, setFiles] = useState<FileList | null>(null);
 
@@ -115,112 +125,212 @@ export default function PreInstructionPage() {
                                     </button>
                                 </div>
                             ) : (
-                                <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <label htmlFor="nom" className="text-sm font-bold text-slate-700 ml-1">
-                                                {t("pre_inst_name")}
-                                            </label>
-                                            <input 
-                                                type="text" 
-                                                id="nom" 
-                                                value={formData.nom}
-                                                onChange={(e) => setFormData({...formData, nom: e.target.value})}
-                                                className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm" 
-                                                placeholder={String(t("pre_inst_name_ph"))} 
-                                                required
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label htmlFor="email" className="text-sm font-bold text-slate-700 ml-1">
-                                                {t("pre_inst_email")}
-                                            </label>
-                                            <input 
-                                                type="email" 
-                                                id="email" 
-                                                value={formData.email}
-                                                onChange={(e) => setFormData({...formData, email: e.target.value})}
-                                                className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm" 
-                                                placeholder={String(t("pre_inst_email_ph"))} 
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="space-y-2">
-                                        <label htmlFor="description" className="text-sm font-bold text-slate-700 ml-1">
-                                            {t("pre_inst_desc_label")}
-                                        </label>
-                                        <textarea 
-                                            id="description" 
-                                            rows={5} 
-                                            value={formData.description}
-                                            onChange={(e) => setFormData({...formData, description: e.target.value})}
-                                            className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all resize-none placeholder:text-slate-400 text-slate-900 font-medium shadow-sm" 
-                                            placeholder={String(t("pre_inst_desc_ph"))}
-                                            required
-                                        ></textarea>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-700 ml-1">
-                                            {t("pre_inst_file")}
-                                        </label>
-                                        <div className="w-full border-2 border-dashed border-slate-200 rounded-[2rem] bg-slate-50/50 hover:bg-white transition-colors p-8 text-center cursor-pointer relative group shadow-inner">
-                                            <UploadCloud className="mx-auto h-12 w-12 text-slate-400 group-hover:text-primary mb-3 transition-colors" />
-                                            <p className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors font-bold">
-                                                {files ? `${files.length} fichier(s) sélectionné(s)` : isArabic ? 'اضغط هنا أو اسحب الملفات لرفعها' : 'Cliquez ou glissez-déposez vos documents ici'}
-                                            </p>
-                                            <p className="text-xs text-slate-400 mt-1">
-                                                Max 10MB (PDF, JPG, PNG)
-                                            </p>
-                                            <input 
-                                                type="file" 
-                                                className="absolute inset-0 cursor-pointer w-full h-full opacity-0" 
-                                                id="file_upload" 
-                                                accept=".pdf,.jpg,.jpeg,.png" 
-                                                multiple 
-                                                onChange={(e) => setFiles(e.target.files)}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 shadow-inner">
-                                        <p className="text-xs text-slate-500 leading-relaxed mb-4 text-justify">
-                                            {t("pre_inst_rgpd_text")}
-                                        </p>
-                                        <label className="flex items-start gap-4 cursor-pointer group">
-                                            <div className="relative flex items-start pt-1">
-                                                <input 
-                                                    type="checkbox" 
-                                                    required
-                                                    className="peer w-6 h-6 rounded-lg border-2 border-slate-300 bg-white text-primary focus:ring-primary/30 focus:ring-offset-0 transition-all cursor-pointer appearance-none checked:bg-primary checked:border-primary" 
-                                                />
-                                                <CheckCircle2 className="absolute w-4 h-4 text-white pointer-events-none opacity-0 peer-checked:opacity-100 top-1 left-1 transition-opacity" />
-                                            </div>
-                                            <span className="text-sm text-slate-700 font-bold group-hover:text-primary transition-colors leading-relaxed">
-                                                {t("pre_inst_rgpd_accept")}
-                                            </span>
-                                        </label>
-                                    </div>
-
-                                    <div className="pt-4">
-                                        <button 
-                                            type="submit" 
-                                            disabled={loading}
-                                            className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-5 px-6 rounded-2xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/30 transform hover:-translate-y-1 active:scale-[0.98] flex items-center justify-center gap-3 text-lg disabled:opacity-50"
-                                        >
-                                            {loading ? (
-                                                <Loader2 className="animate-spin" size={24} />
-                                            ) : (
-                                                <>
-                                                    {t("pre_inst_send")}
-                                                    <Send size={24} className={isArabic ? 'rotate-180' : ''} />
-                                                </>
-                                            )}
-                                        </button>
-                                    </div>
-                                </form>
+                                <form onSubmit={handleSubmit} className="space-y-6">
+  {/* Date */}
+  <div className="space-y-2">
+    <label htmlFor="date" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'التاريخ' : 'Date'}</label>
+    <input
+      type="date"
+      id="date"
+      value={formData.date}
+      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      required
+    />
+  </div>
+  {/* Nature du projet */}
+  <div className="space-y-2">
+    <label htmlFor="natureProjet" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'طبيعة المشروع' : 'Nature du projet'}</label>
+    <input
+      type="text"
+      id="natureProjet"
+      value={formData.natureProjet}
+      onChange={(e) => setFormData({ ...formData, natureProjet: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'طبيعة المشروع' : 'Nature du projet'}
+      required
+    />
+  </div>
+  {/* Commune */}
+  <div className="space-y-2">
+    <label htmlFor="commune" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'الجماعة الترابية' : 'Commune'}</label>
+    <input
+      type="text"
+      id="commune"
+      value={formData.commune}
+      onChange={(e) => setFormData({ ...formData, commune: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'الجماعة الترابية' : 'Commune'}
+      required
+    />
+  </div>
+  {/* Maitre d'ouvrage */}
+  <div className="space-y-2">
+    <label htmlFor="maitreOuvrage" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'صاحب المشروع' : 'Maitre d\'ouvrage'}</label>
+    <input
+      type="text"
+      id="maitreOuvrage"
+      value={formData.maitreOuvrage}
+      onChange={(e) => setFormData({ ...formData, maitreOuvrage: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'صاحب المشروع' : 'Maitre d\'ouvrage'}
+      required
+    />
+  </div>
+  {/* Maitre d'oeuvre */}
+  <div className="space-y-2">
+    <label htmlFor="maitreOeuvre" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'المهندس المعماري / المشرف' : 'Maitre d\'œuvre'}</label>
+    <input
+      type="text"
+      id="maitreOeuvre"
+      value={formData.maitreOeuvre}
+      onChange={(e) => setFormData({ ...formData, maitreOeuvre: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'المهندس المعماري / المشرف' : 'Maitre d\'œuvre'}
+      required
+    />
+  </div>
+  {/* Montant d'investissement */}
+  <div className="space-y-2">
+    <label htmlFor="montantInvestissement" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'مبلغ الاستثمار (بالدرهم)' : 'Montant d\'investissement (Dhs)'}</label>
+    <input
+      type="text"
+      id="montantInvestissement"
+      value={formData.montantInvestissement}
+      onChange={(e) => setFormData({ ...formData, montantInvestissement: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'مبلغ الاستثمار (بالدرهم)' : 'Montant d\'investissement (Dhs)'}
+      required
+    />
+  </div>
+  {/* Surface du terrain */}
+  <div className="space-y-2">
+    <label htmlFor="surfaceTerrain" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'مساحة البقعة (م²)' : 'Surface du terrain (m²)'}</label>
+    <input
+      type="number"
+      id="surfaceTerrain"
+      value={formData.surfaceTerrain}
+      onChange={(e) => setFormData({ ...formData, surfaceTerrain: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'مساحة البقعة (م²)' : 'Surface du terrain (m²)'}
+      required
+    />
+  </div>
+  {/* Surface bâtie */}
+  <div className="space-y-2">
+    <label htmlFor="surfaceBatie" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'المساحة المبنية (م²)' : 'Surface bâtie (m²)'}</label>
+    <input
+      type="number"
+      id="surfaceBatie"
+      value={formData.surfaceBatie}
+      onChange={(e) => setFormData({ ...formData, surfaceBatie: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'المساحة المبنية (م²)' : 'Surface bâtie (m²)'}
+      required
+    />
+  </div>
+  {/* Surface planchers */}
+  <div className="space-y-2">
+    <label htmlFor="surfacePlanchers" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'مساحة الأرضيات (م²)' : 'Surface planchers (m²)'}</label>
+    <input
+      type="number"
+      id="surfacePlanchers"
+      value={formData.surfacePlanchers}
+      onChange={(e) => setFormData({ ...formData, surfacePlanchers: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'مساحة الأرضيات (م²)' : 'Surface planchers (m²)'}
+      required
+    />
+  </div>
+  {/* COS */}
+  <div className="space-y-2">
+    <label htmlFor="cos" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'معامل شغل الأرض (COS)' : 'COS'}</label>
+    <input
+      type="text"
+      id="cos"
+      value={formData.cos}
+      onChange={(e) => setFormData({ ...formData, cos: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'معامل شغل الأرض (COS)' : 'COS'}
+      required
+    />
+  </div>
+  {/* CUS */}
+  <div className="space-y-2">
+    <label htmlFor="cus" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'معامل الاستعمال (CUS)' : 'CUS'}</label>
+    <input
+      type="text"
+      id="cus"
+      value={formData.cus}
+      onChange={(e) => setFormData({ ...formData, cus: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'معامل الاستعمال (CUS)' : 'CUS'}
+      required
+    />
+  </div>
+  {/* Nombre d'emplois à créer */}
+  <div className="space-y-2">
+    <label htmlFor="nombreEmplois" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'عدد مناصب الشغل المحدثة' : 'Nombre d\'emplois à créer'}</label>
+    <input
+      type="number"
+      id="nombreEmplois"
+      value={formData.nombreEmplois}
+      onChange={(e) => setFormData({ ...formData, nombreEmplois: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'عدد مناصب الشغل المحدثة' : 'Nombre d\'emplois à créer'}
+      required
+    />
+  </div>
+  {/* Consistance du projet */}
+  <div className="space-y-2">
+    <label htmlFor="consistanceProjet" className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'محتوى المشروع' : 'Consistance du projet'}</label>
+    <input
+      type="text"
+      id="consistanceProjet"
+      value={formData.consistanceProjet}
+      onChange={(e) => setFormData({ ...formData, consistanceProjet: e.target.value })}
+      className={`w-full px-5 py-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium shadow-sm ${isArabic ? 'text-right' : 'text-left'}`}
+      placeholder={isArabic ? 'محتوى المشروع' : 'Consistance du projet'}
+      required
+    />
+  </div>
+  {/* Pièces jointes */}
+  <div className="space-y-2">
+    <label className="text-sm font-bold text-slate-700 ml-1">{isArabic ? 'الوثائق المرفقة (ملف مضغوط)' : 'Pièces jointes (dossier compressé)'}</label>
+    <div className="w-full border-2 border-dashed border-slate-200 rounded-[2rem] bg-slate-50/50 hover:bg-white transition-colors p-8 text-center cursor-pointer relative group shadow-inner">
+      <UploadCloud className="mx-auto h-12 w-12 text-slate-400 group-hover:text-primary mb-3 transition-colors" />
+      <p className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors font-bold">
+        {files ? `${files.length} fichier(s) sélectionné(s)` : isArabic ? 'اضغط هنا أو اسحب الملفات لرفعها' : 'Cliquez ou glissez-déposez vos documents ici'}
+      </p>
+      <p className="text-xs text-slate-400 mt-1">Max 10MB (PDF, JPG, PNG, ZIP)</p>
+      <input
+        type="file"
+        className="absolute inset-0 cursor-pointer w-full h-full opacity-0"
+        id="file_upload"
+        accept=".pdf,.jpg,.jpeg,.png,.zip,.rar"
+        multiple
+        onChange={(e) => setFiles(e.target.files)}
+      />
+    </div>
+  </div>
+  {/* Submit Button */}
+  <div className="pt-4">
+    <button
+      type="submit"
+      disabled={loading}
+      className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-5 px-6 rounded-2xl transition-all shadow-lg shadow-primary/20 hover:shadow-primary/30 transform hover:-translate-y-1 active:scale-[0.98] flex items-center justify-center gap-3 text-lg disabled:opacity-50"
+    >
+      {loading ? (
+        <Loader2 className="animate-spin" size={24} />
+      ) : (
+        <>
+          {t("pre_inst_send")}
+          <Send size={24} className={isArabic ? 'rotate-180' : ''} />
+        </>
+      )}
+    </button>
+  </div>
+</form>
                             )}
                         </div>
                     </div>
