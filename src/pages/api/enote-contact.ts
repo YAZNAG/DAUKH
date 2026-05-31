@@ -55,7 +55,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     mailOptions['attachments'] = [
       {
         filename: attachment.originalFilename,
-        content: attachment.filepath,
         // If the file is stored on disk, Nodemailer can read it directly.
         // We'll read the file synchronously for simplicity.
         content: require('fs').readFileSync(attachment.filepath),
