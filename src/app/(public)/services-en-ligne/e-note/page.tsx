@@ -45,6 +45,31 @@ export default function ENotePage() {
 
             if (error) throw error;
             
+            // Send email notification using our SMTP API
+            try {
+                const mailData = new FormData();
+                mailData.append('nom', formData.nomComplet);
+                mailData.append('email', 'noreply@audakhla.ma');
+                mailData.append('sujet', 'Nouvelle demande E-Note');
+                mailData.append('message', `Nouvelle demande pour le compte de: ${formData.pourCompteDe}\nSitué à: ${formData.situeA}\nType de propriété: ${formData.typePropriete}`);
+                mailData.append('reference', formData.referenceFonciere);
+                mailData.append('province', formData.province);
+                mailData.append('commune', formData.commune);
+                mailData.append('projectNature', formData.natureProjet);
+                mailData.append('phone', formData.cin); // Using CIN here just to show it in the email
+                
+                if (files && files.length > 0) {
+                    mailData.append('attachment', files[0]);
+                }
+                
+                await fetch('/api/enote-contact', {
+                    method: 'POST',
+                    body: mailData,
+                });
+            } catch (emailErr) {
+                console.error("Email notification failed:", emailErr);
+            }
+            
             toast.success(isArabic ? 'تم إرسال طلبك بنجاح' : 'Votre demande a été envoyée avec succès');
             setSubmitted(true);
         } catch (err: any) {
