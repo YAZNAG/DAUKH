@@ -7,7 +7,8 @@ import { ArrowLeft, Download, Search, Filter } from "lucide-react";
 import Link from "next/link";
 
 export default function FormResponsesPage() {
-  const { id } = useParams();
+  const params = useParams();
+  const id = params?.id as string;
   const router = useRouter();
   const [form, setForm] = useState<any>(null);
   const [submissions, setSubmissions] = useState<any[]>([]);

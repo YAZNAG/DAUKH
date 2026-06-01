@@ -40,9 +40,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // It may fall back to the system's sendmail if available.
     direct: true,
     name: 'audakhla.ma', // optional identity
-  });
+  } as any);
 
-  const mailOptions = {
+  const mailOptions: any = {
     from: `"${nom}" <${email}>`, // sender info from the form
     to: 'contact@audakhla.ma',
     subject: 'Nouvelle demande de note de renseignements',

@@ -31,6 +31,7 @@ export default function AdminTopbar({ onMenuToggle }: AdminTopbarProps) {
 
   // Find the most specific matching title
   const getPageTitle = () => {
+    if (!pathname) return "Administration";
     const sorted = Object.keys(pageTitles).sort(
       (a, b) => b.length - a.length
     );
@@ -43,7 +44,7 @@ export default function AdminTopbar({ onMenuToggle }: AdminTopbarProps) {
   };
 
   // Check if editing
-  const isEditing = pathname.includes("/edit");
+  const isEditing = pathname?.includes("/edit") ?? false;
   const title = isEditing ? "Modifier" : getPageTitle();
 
   return (
