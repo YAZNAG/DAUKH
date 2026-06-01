@@ -44,7 +44,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const mailOptions: any = {
     from: `"${nom}" <${email}>`, // sender info from the form
-    to: 'contact@audakhla.ma',
+    to: 'zainabeob@gmail.com',
     subject: 'Nouvelle demande de note de renseignements',
     text: emailBody,
   };
