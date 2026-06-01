@@ -46,6 +46,40 @@ export default function PreInstructionPage() {
             });
 
             if (error) throw error;
+            
+            // Send email notification using our SMTP API
+            try {
+                const mailData = new FormData();
+                mailData.append('nom', formData.maitreOuvrage);
+                mailData.append('email', 'noreply@audakhla.ma');
+                mailData.append('sujet', 'Nouvelle demande Pré-instruction');
+                mailData.append('commune', formData.commune);
+                mailData.append('projectNature', formData.natureProjet);
+                
+                // Specific fields for design layout
+                mailData.append('date', formData.date);
+                mailData.append('maitreOeuvre', formData.maitreOeuvre);
+                mailData.append('montantInvestissement', formData.montantInvestissement);
+                mailData.append('surfaceTerrain', formData.surfaceTerrain);
+                mailData.append('surfaceBatie', formData.surfaceBatie);
+                mailData.append('surfacePlanchers', formData.surfacePlanchers);
+                mailData.append('cos', formData.cos);
+                mailData.append('cus', formData.cus);
+                mailData.append('nombreEmplois', formData.nombreEmplois);
+                mailData.append('consistanceProjet', formData.consistanceProjet);
+                mailData.append('message', `Nouvelle demande de pré-instruction:\nMaître d'ouvrage: ${formData.maitreOuvrage}\nMaître d'œuvre: ${formData.maitreOeuvre}\nCommune: ${formData.commune}\nSurface du terrain: ${formData.surfaceTerrain} m²\nConsistance du projet: ${formData.consistanceProjet}\nMontant Investissement: ${formData.montantInvestissement} Dhs`);
+                
+                if (files && files.length > 0) {
+                    mailData.append('attachment', files[0]);
+                }
+                
+                await fetch('/api/enote-contact', {
+                    method: 'POST',
+                    body: mailData,
+                });
+            } catch (emailErr) {
+                console.error("Email notification failed:", emailErr);
+            }
 
             toast.success(isArabic ? 'تم إرسال ملفك بنجاح' : 'Votre dossier a été envoyé avec succès');
             setSubmitted(true);

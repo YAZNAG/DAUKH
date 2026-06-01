@@ -51,12 +51,18 @@ export default function ENotePage() {
                 mailData.append('nom', formData.nomComplet);
                 mailData.append('email', 'noreply@audakhla.ma');
                 mailData.append('sujet', 'Nouvelle demande E-Note');
-                mailData.append('message', `Nouvelle demande pour le compte de: ${formData.pourCompteDe}\nSitué à: ${formData.situeA}\nType de propriété: ${formData.typePropriete}`);
                 mailData.append('reference', formData.referenceFonciere);
                 mailData.append('province', formData.province);
                 mailData.append('commune', formData.commune);
                 mailData.append('projectNature', formData.natureProjet);
-                mailData.append('phone', formData.cin); // Using CIN here just to show it in the email
+                
+                // Specific fields for design layout
+                mailData.append('cin', formData.cin);
+                mailData.append('adresse', formData.adresse);
+                mailData.append('pourCompteDe', formData.pourCompteDe);
+                mailData.append('situeA', formData.situeA);
+                mailData.append('typePropriete', formData.typePropriete);
+                mailData.append('message', `Nouvelle demande pour le compte de: ${formData.pourCompteDe}\nSitué à: ${formData.situeA}\nType de propriété: ${formData.typePropriete}`);
                 
                 if (files && files.length > 0) {
                     mailData.append('attachment', files[0]);
@@ -358,92 +364,6 @@ export default function ENotePage() {
                                                     multiple 
                                                     onChange={(e) => setFiles(e.target.files)}
                                                 />
-                                            </div>
-                                            <div className="mt-8 pt-6 border-t border-slate-200" dir={isArabic ? 'rtl' : 'ltr'}>
-                                                <h3 className="text-center text-xl font-bold text-slate-900 mb-8 underline decoration-2 underline-offset-8">
-                                                    {isArabic ? 'الوثائق المدلى بها:' : 'Documents fournis:'}
-                                                </h3>
-                                                
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-                                                    {/* Column 1: Immatriculée (Right in Arabic, Left in French) */}
-                                                    <div className="space-y-6">
-                                                        <h4 className="text-lg font-bold text-slate-900 text-center underline decoration-1 underline-offset-8 mb-6">
-                                                            {isArabic ? 'في حالة عقار محفظ' : 'Cas de propriété immatriculée'}
-                                                        </h4>
-                                                        <div className="space-y-0">
-                                                            {[
-                                                                { ar: 'شهادة الملكية حديثة مسلمة من طرف مصلحة المحافظة العقارية', fr: 'Certificat de propriété récent délivré par la conservation foncière' },
-                                                                { ar: 'تصميم مسلم من طرف مصلحة المسح العقاري', fr: 'Plan délivré par le service du cadastre' },
-                                                                { ar: 'مطبوع حساب المساحة يتضمن الإحداثيات مسلم من طرف مصلحة المسح العقاري', fr: 'Calcul de superficie comprenant les coordonnées délivré par le cadastre' },
-                                                                { ar: 'نسخة من البطاقة الوطنية للتعريف', fr: 'Copie de la CIN' },
-                                                                { ar: 'إضافة نسخة من القانون الأساسي للشركة (في حال كون صاحب الطلب شركة)', fr: 'Copie des statuts de l\'entreprise (si le demandeur est une entreprise)' },
-                                                                { ar: 'ترخيص أو موافقة صاحب العقار', fr: 'Autorisation ou accord du propriétaire' }
-                                                            ].map((item, idx) => (
-                                                                <label key={idx} className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
-                                                                    <span className="text-sm font-semibold text-slate-700 leading-relaxed flex-1">{isArabic ? item.ar : item.fr}</span>
-                                                                    <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
-                                                                        <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
-                                                                        <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                        </svg>
-                                                                    </div>
-                                                                </label>
-                                                            ))}
-                                                            {/* Autre */}
-                                                            <label className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
-                                                                <div className="flex items-end gap-2 flex-1">
-                                                                    <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">{isArabic ? 'آخر:' : 'Autre:'}</span>
-                                                                    <input type="text" className="flex-1 bg-transparent border-b-[1.5px] border-dotted border-slate-800 focus:border-slate-800 outline-none px-2 text-sm pb-1" />
-                                                                </div>
-                                                                <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
-                                                                    <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
-                                                                    <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                    </svg>
-                                                                </div>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Column 2: Non immatriculée (Left in Arabic, Right in French) */}
-                                                    <div className="space-y-6">
-                                                        <h4 className="text-lg font-bold text-slate-900 text-center underline decoration-1 underline-offset-8 mb-6">
-                                                            {isArabic ? 'في حالة عقار غير محفظ' : 'Cas de propriété non immatriculée'}
-                                                        </h4>
-                                                        <div className="space-y-0">
-                                                            {[
-                                                                { ar: 'وثيقة مصادق عليها تثبت ملكية العقار', fr: 'Document certifié prouvant la propriété' },
-                                                                { ar: 'تصميم طبوغرافي منجز من طرف مهندس طبوغرافي معترف به', fr: 'Plan topographique réalisé par un géomètre reconnu' },
-                                                                { ar: 'نسخة من البطاقة الوطنية للتعريف', fr: 'Copie de la CIN' },
-                                                                { ar: 'إضافة نسخة من القانون الأساسي للشركة (في حال كون صاحب الطلب شركة)', fr: 'Copie des statuts de l\'entreprise (si le demandeur est une entreprise)' },
-                                                                { ar: 'ترخيص أو موافقة صاحب العقار', fr: 'Autorisation ou accord du propriétaire' }
-                                                            ].map((item, idx) => (
-                                                                <label key={idx} className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
-                                                                    <span className="text-sm font-semibold text-slate-700 leading-relaxed flex-1">{isArabic ? item.ar : item.fr}</span>
-                                                                    <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
-                                                                        <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
-                                                                        <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                        </svg>
-                                                                    </div>
-                                                                </label>
-                                                            ))}
-                                                            {/* Autre */}
-                                                            <label className="flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 p-2 transition-colors group">
-                                                                <div className="flex items-end gap-2 flex-1">
-                                                                    <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">{isArabic ? 'آخر:' : 'Autre:'}</span>
-                                                                    <input type="text" className="flex-1 bg-transparent border-b-[1.5px] border-dotted border-slate-800 focus:border-slate-800 outline-none px-2 text-sm pb-1" />
-                                                                </div>
-                                                                <div className="w-6 h-6 border-[1.5px] border-slate-800 flex items-center justify-center shrink-0 bg-white relative">
-                                                                    <input type="checkbox" className="peer absolute inset-0 opacity-0 cursor-pointer" />
-                                                                    <svg className="w-4 h-4 text-slate-800 opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                                                    </svg>
-                                                                </div>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
                                             </div>
                                         </div>
 
