@@ -8,7 +8,8 @@ import { Loader2, Send, CheckCircle2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 export default function DynamicFormPage() {
-  const { slug } = useParams();
+  const params = useParams<{ slug: string }>();
+  const slug = params?.slug ?? "";
   const { language } = useLanguageStore();
   const [form, setForm] = useState<any>(null);
   const [loading, setLoading] = useState(true);

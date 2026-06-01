@@ -6,8 +6,8 @@ import { supabase } from "@/lib/supabase";
 import ArticleForm from "@/components/admin/ArticleForm";
 
 export default function EditArticlePage() {
-  const params = useParams();
-  const id = params.id as string;
+  const params = useParams<{ id?: string }>();
+  const id = params?.id ?? "";
   const [article, setArticle] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
