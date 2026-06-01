@@ -36,11 +36,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   // Create transporter with direct transport (no auth)
   const transporter = nodemailer.createTransport({
-    // The "direct" option tells Nodemailer to try direct delivery.
-    // It may fall back to the system's sendmail if available.
-    direct: true,
-    name: 'audakhla.ma', // optional identity
-  } as any);
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
 
   const mailOptions: any = {
     from: `"${nom}" <${email}>`, // sender info from the form
